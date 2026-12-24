@@ -1,6 +1,6 @@
 # Venture Atlas
 
-Explore **6,465 startups in 36 markets** with a reported founding or establishment date between **23 December 2024 and 23 December 2026**, inclusive. The atlas also tracks legal formations and the evidence behind individual research decisions.
+Explore **7,239 startups in 36 markets** with a reported founding or establishment date between **23 December 2024 and 23 December 2026**, inclusive. The atlas also tracks legal formations and the evidence behind individual research decisions.
 
 **[Download the standalone HTML](https://github.com/MJmuhammadjihad/startups/raw/refs/heads/main/VentureAtlas.html)** and open the saved file in a browser. Search, filtering, saved lists and CSV export work offline. Following a source link requires a connection. Saved profiles stay in the current browser when local storage is available.
 
@@ -10,40 +10,46 @@ Explore **6,465 startups in 36 markets** with a reported founding or establishme
 
 | Region | Explore | Added in the latest review |
 | --- | ---: | ---: |
-| United States | 1,389 | 138 |
-| Europe | 1,160 | 61 |
-| India | 2,340 | 17 |
-| East Asia | 1,131 | 9 |
-| Southeast Asia | 445 | 4 |
-| **Total** | **6,465** | **229** |
+| United States | 1,584 | 195 |
+| Europe | 1,496 | 336 |
+| India | 2,571 | 231 |
+| East Asia | 1,140 | 9 |
+| Southeast Asia | 448 | 3 |
+| **Total** | **7,239** | **774** |
 
-Use **View 229 additions** to see the latest entries. These include 216 new company records and 13 companies moved from Formations after more precise evidence became available. Press `/` to search, use the arrow keys to move between open profiles and press Escape to close one. **Export CSV** includes every result in the current selection, across all pages.
+Choose **View 774 additions** for the newest entries. They include 558 previously unlisted companies and 216 Indian companies moved from Formations after their descriptions supplied a founding or establishment date. Each retains its original ID and incorporation date. Press `/` to search, use the arrow keys to move between open profiles and press Escape to close one. **Export CSV** includes every current result across all pages.
 
-**Formations** holds 47,696 additional companies whose legal registration falls within the window. A business may have started earlier or changed its legal structure. These records stay separate from Explore.
+**Formations** holds 47,711 companies with in-window registrations. The business may be older than the legal entity. The total includes 231 newly linked companies from the review.
 
-**Lead review** holds 2,070 research records. The follow-up covered 1,484 previously unresolved leads and 431 additional funding filings. Many reviews link to profiles in the other collections, so adding review counts to company counts would double-count businesses.
+## Latest review
 
-| Follow-up outcome | Earlier leads | Q4 filings | Total |
+**Lead review** opens on the 1,579 entries that were unresolved in the [previous release](https://github.com/MJmuhammadjihad/startups/tree/c7223d276a581219e43aa6999cc8c83b4d647eed). Of these, 275 decisions changed. Only 23 are newly dated startups. The remaining 1,304 leads lack sufficient evidence for a decision. The review records the available evidence and uncertainties.
+
+| Latest outcome | Earlier leads | Q4 filings | Total |
 | --- | ---: | ---: | ---: |
-| Founding year identified | 35 | 9 | 44 |
-| Already listed | 3 | 2 | 5 |
-| Legal date only | 183 | 49 | 232 |
-| Outside the window | 21 | 3 | 24 |
-| Date conflict | 30 | 1 | 31 |
-| Unresolved | 1,212 | 367 | 1,579 |
-| **Total** | **1,484** | **431** | **1,915** |
+| Founding year identified | 19 | 4 | 23 |
+| Already listed | 1 | 0 | 1 |
+| Legal date only | 174 | 57 | 231 |
+| Outside the window | 9 | 4 | 13 |
+| Date conflict | 5 | 2 | 7 |
+| Unresolved | 1,004 | 300 | 1,304 |
+| **Total** | **1,212** | **367** | **1,579** |
 
-Open a lead to inspect its previous outcome, checks, evidence links and any matched profile. [See the review screen](docs/leads.png) or [the mobile layout](docs/maudit.png).
+**Repeat SEC year** isolates 256 issuers that reported the same incorporation year in another filing. The detail view links to that filing. An amendment can repeat the original report, so this is a consistency check. Separate company evidence is required for a founding date.
+
+The group buttons overlap. All 2,070 original and additional leads remain available, with current decisions reflected throughout. A reviewed company may also appear in Explore or Formations. [Read the research notes](research/README.md), [see the review screen](docs/leads.png) or [view the mobile layout](docs/maudit.png).
 
 ## Files
 
 | File | Contents |
 | --- | --- |
 | [VentureAtlas.html](VentureAtlas.html) | Complete offline application, including the database, fonts, map and interface |
-| [Additions](VentureAtlas-Additions.csv) | 229 entries added to Explore |
+| [Additions](VentureAtlas-Additions.csv) | 774 entries added to Explore |
+| [Latest review](VentureAtlas-Recheck.csv) | All 1,579 rechecked leads, evidence links and outcomes |
+| [Related SEC filings](research/related-filings.csv) | 560 additional filing references for 264 issuers |
 | [Follow-up](VentureAtlas-Followup.csv) | All 1,915 follow-up records with prior and current outcomes |
 | [Original review](VentureAtlas-Lead-Review.csv) | Latest decisions on the original 1,639 leads |
-| [Source data](data/) | All 56,231 records as UTF-8 JSON Lines, in display order |
+| [Source data](data/) | All 57,020 records as UTF-8 JSON Lines, in display order |
 | [Data guide](docs/DATA.md) | Field definitions, matching criteria, date rules and limitations |
 | [Research archive](research/) | Historical scripts, source inventory and SEC checks |
 | [Template](src/template.html) | Editable HTML, CSS, JavaScript and embedded assets |
@@ -55,6 +61,7 @@ Python 3.10 or newer is sufficient to rebuild the app. Run these commands from t
 
 ```sh
 python3 atlas.py check
+python3 research/verify_review.py
 python3 atlas.py build
 python3 atlas.py check
 ```
@@ -69,13 +76,14 @@ python3 -m playwright install chromium
 python3 tests/browser.py
 ```
 
-If Chromium is already on the system path, the browser installation step is optional. After intentional data changes, run `python3 atlas.py build`, then `python3 tests/browser.py --export` to regenerate the three exports before checking again. Run `sha256sum --check SHA256SUMS` on an unchanged release to verify file integrity.
+If Chromium is already on the system path, the browser installation step is optional. After intentional data changes, run `python3 atlas.py build`, then `python3 tests/browser.py --export` to regenerate the four exports before checking again. Run `sha256sum --check SHA256SUMS` on an unchanged release to verify file integrity.
 
 ## History and scope
 
 - [First snapshot](https://github.com/MJmuhammadjihad/startups/tree/cff6bc0bed25ea5ec83da3be6b4ab385c5f5fe59) includes 3,868 profiles and 1,639 leads.
 - [Expanded snapshot](https://github.com/MJmuhammadjihad/startups/tree/7ef7f63f1a83683a2f78909d84bcc4668922198a) includes 6,236 profiles, 47,478 legal formations, the first lead audit and 431 more filings.
-- The current snapshot incorporates the follow-up review on 24 December 2026 while retaining the original 23 December cutoff.
+- [First follow-up](https://github.com/MJmuhammadjihad/startups/tree/c7223d276a581219e43aa6999cc8c83b4d647eed) included 6,465 startups and 47,696 legal formations. It left 1,579 leads unresolved.
+- The current release revisits that full queue on 24 December 2026 and keeps the original 23 December cutoff.
 
 This is a public-source survey. Coverage varies substantially by region and source. Some matches are probable, and most follow-up leads still lack conclusive founding evidence. A listed office or portfolio country can differ from where the business began. The figures should not be used as a census or as regional startup formation rates.
 

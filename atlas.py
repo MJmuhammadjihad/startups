@@ -78,7 +78,7 @@ def check_rows(rows):
     for x in rows:
         key = x["id"]
         require(x["n"] and x["co"] and x["u"] and x["s"], f"Incomplete record {key}")
-        for name in ("u", "w", "proof", "reg", "targeturl"):
+        for name in ("u", "w", "proof", "reg", "targeturl", "filingRef"):
             if x.get(name):
                 link = urlsplit(x[name])
                 require(link.scheme in ("https", "http") and link.netloc, f"Bad {name} in {key}")
@@ -95,6 +95,15 @@ def check_rows(rows):
                     and target["n"] == x["targetname"], f"Stale link for {key}")
             require(bool(target.get("form")) == (x["review"] == "Legal date only"),
                     f"Wrong collection for {key}")
+        if x.get("recheck"):
+            require(x.get("again") and x.get("beforeRecheck") == "Unresolved",
+                    f"Incorrect review history for {key}")
+            require(x.get("repeatCount", 0) <= x.get("filingCount", 0), f"Filing count for {key}")
+            if x.get("repeatYear"):
+                require(x.get("filingRef") and x.get("filingLabel") and x.get("repeatCount"),
+                        f"Missing Form D evidence for {key}")
+                require(x["repeatYear"] != "Conflicting years" or x["review"] == "Date conflict",
+                        f"Conflicting year in {key}")
         if x.get("again"):
             require(x["screen"] and x["previous"] and x["method"], f"Missing checks for {key}")
             if x.get("sale") and x["sale"][:4] < str(x["y"]):
@@ -105,6 +114,7 @@ def selections(rows):
     return {
         "Additions": [x for x in rows if x.get("added") and not x.get("form") and not x.get("lead")],
         "Lead-Review": [x for x in rows if x.get("lead") == 1],
+        "Recheck": [x for x in rows if x.get("recheck")],
         "Followup": [x for x in rows if x.get("again")],
     }
 
@@ -112,7 +122,9 @@ def selections(rows):
 def check_exports(rows):
     fields = {"Source URL": "u", "Corroborating URL": "proof", "Secondary URL": "reg",
               "Review decision": "review", "Review evidence": "note", "Matched ID": "target",
-              "Prior outcome": "previous", "Verification checks": "screen", "Evidence used": "method"}
+              "Prior outcome": "previous", "Verification checks": "screen", "Evidence used": "method",
+              "Before latest review": "beforeRecheck", "Related filing URL": "filingRef",
+              "Comparison of legal years": "repeatYear", "Related filing": "filingLabel"}
     for name, selected in selections(rows).items():
         file = ROOT / f"VentureAtlas-{name}.csv"
         with file.open(encoding="utf-8-sig", newline="") as stream:

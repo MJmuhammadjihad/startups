@@ -1,4 +1,4 @@
-"""Exercise the checked-in atlas offline. Use --export to refresh all three CSV files."""
+"""Exercise the checked-in atlas offline. Use --export to refresh all four CSV files."""
 import argparse
 import shutil
 import sys
@@ -63,10 +63,19 @@ def exercise(browser, write_exports):
     click("[data-fresh]")
     export("Additions")
     click("nav [data-page=leads]")
+    export("Recheck")
+    click("[data-lens=repeated]")
+    total(sum(x.get("repeatYear") == "Same year" for x in review["Recheck"]))
+    click("article [data-detail]")
+    require(page.locator('#details a[href*="sec.gov"]').count() >= 2, "Missing related filing")
+    page.keyboard.press("Escape")
+    click("[data-lens=follow]")
     export("Followup")
-    for group in ["pending", "filings", "follow", "leads"]:
+    for group in ["recheck", "pending", "filings", "follow", "leads"]:
         click("[data-lens=" + group + "]")
         subset = review["Lead-Review"] if group == "leads" else review["Followup"]
+        if group == "recheck":
+            subset = review["Recheck"]
         if group in ("pending", "filings"):
             subset = [v for v in subset if v["lead"] == (1 if group == "pending" else 2)]
         total(len(subset))
@@ -99,7 +108,7 @@ def exercise(browser, write_exports):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--export", action="store_true", help="Overwrite the three repository CSVs")
+    parser.add_argument("--export", action="store_true", help="Overwrite the four repository CSVs")
     args = parser.parse_args()
     with sync_playwright() as p:
         browser = p.chromium.launch(executable_path=shutil.which("chromium"))
