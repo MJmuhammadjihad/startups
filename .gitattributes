@@ -1,0 +1,6 @@
+* text=auto eol=lf
+VentureAtlas.html -text linguist-generated=true
+*.csv -text
+*.jsonl text eol=lf linguist-generated=true
+*.png binary
+*.zip binary
